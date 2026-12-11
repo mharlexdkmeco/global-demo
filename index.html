@@ -122,7 +122,123 @@
     </button>
   </div>
 
-  <script>
+  <style>
+  /* =========================
+     CUSTOM HELP LAUNCHER
+     ========================= */
+
+  #intercom-help-button {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+
+    width: 216px;
+    height: 54px;
+
+    background: #ffffff;
+    color: #171717;
+
+    border: none;
+    border-radius: 16px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    font-family: Arial, sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+
+    cursor: pointer;
+    z-index: 99999;
+
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+    transition: background 0.2s, transform 0.2s;
+  }
+
+  #intercom-help-button:hover {
+    background: #f0f0f0;
+    transform: translateY(-2px);
+  }
+
+  #intercom-help-button[hidden] {
+    display: none;
+  }
+
+  /* Keep the icon on the left */
+
+  .help-icon {
+    position: absolute;
+    left: 16px;
+
+    width: 26px;
+    height: 26px;
+  }
+
+  /* Keep Help perfectly centered */
+
+  .help-text {
+    text-align: center;
+  }
+
+  /* Unread message badge */
+
+  #intercom-unread-badge {
+    position: absolute;
+    top: -6px;
+    right: -6px;
+
+    min-width: 20px;
+    height: 20px;
+    padding: 0 4px;
+
+    background: #ff6666;
+    color: #ffffff;
+
+    border-radius: 20px;
+    font-size: 11px;
+    line-height: 20px;
+    text-align: center;
+  }
+</style>
+
+
+<!-- =========================
+     CUSTOM HELP BUTTON
+     ========================= -->
+
+<button
+  id="intercom-help-button"
+  type="button"
+  aria-label="Open Help Messenger"
+  onclick="Intercom('show')">
+
+  <svg
+    class="help-icon"
+    viewBox="0 0 24 24"
+    fill="currentColor"
+    aria-hidden="true">
+
+    <path d="M4 2h16a2 2 0 0 1 2 2v15l-5-3H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z"/>
+
+    <path
+      d="M6 9 Q12 15 18 9"
+      fill="none"
+      stroke="white"
+      stroke-width="1.5"
+      stroke-linecap="round"/>
+
+  </svg>
+
+  <span class="help-text">Help</span>
+
+  <span id="intercom-unread-badge" hidden></span>
+
+</button>
+
+
+<script>
+
   // =========================
   // INTERCOM SETTINGS
   // =========================
@@ -132,11 +248,8 @@
 
     app_id: "lu3dtr42",
 
-    // Display "Help" next to the launcher icon
-    launcher_text: "Help",
-
-    // Show the default launcher
-    hide_default_launcher: false,
+    // Hide the original launcher
+    hide_default_launcher: true,
 
     // Hide popup notifications
     hide_notifications: true
@@ -179,8 +292,8 @@
         s.type = 'text/javascript';
         s.async = true;
 
-        // Must match the App ID
-        s.src = 'https://widget.intercom.io/widget/lu3dtr42';
+        s.src =
+          'https://widget.intercom.io/widget/lu3dtr42';
 
         var x = d.getElementsByTagName('script')[0];
 
@@ -206,10 +319,6 @@
 
     if (window.Intercom) {
 
-      // Open Messenger
-      window.Intercom('show');
-
-      // Open new conversation
       window.Intercom('showNewMessage');
 
     } else {
@@ -221,23 +330,56 @@
 
 
   // =========================
+  // HIDE HELP BUTTON WHEN OPEN
+  // =========================
+
+  Intercom('onShow', function () {
+
+    document.getElementById(
+      'intercom-help-button'
+    ).hidden = true;
+
+  });
+
+
+  // =========================
+  // SHOW HELP BUTTON WHEN CLOSED
+  // =========================
+
+  Intercom('onHide', function () {
+
+    document.getElementById(
+      'intercom-help-button'
+    ).hidden = false;
+
+  });
+
+
+  // =========================
+  // UPDATE UNREAD MESSAGE BADGE
+  // =========================
+
+  Intercom('onUnreadCountChange', function (count) {
+
+    var badge = document.getElementById(
+      'intercom-unread-badge'
+    );
+
+    badge.textContent = count > 99 ? '99+' : count;
+    badge.hidden = count === 0;
+
+  });
+
+
+  // =========================
   // AUTO OPEN ON PAGE LOAD
   // =========================
 
   window.addEventListener('load', function () {
 
-    // Wait for Intercom to initialize
     setTimeout(function () {
 
-      if (window.Intercom) {
-
-        // Open Messenger
-        window.Intercom('show');
-
-        // Start new conversation immediately
-        window.Intercom('showNewMessage');
-
-      }
+      openIntercomChat();
 
     }, 1500);
 
